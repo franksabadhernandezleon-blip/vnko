@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VENEKO — Salto Ángel RPG • GT Venezuela | SUBERO GAME</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <header id="hudTop" class="hud-hidden">
+      <div class="hud-zone-box">
+        <span id="hudZone">Sala</span>
+        <span class="hud-seal">SUBERO GAME</span>
+      </div>
+      <div class="hud-stats">
+        <div class="hp-wrap">
+          <span>HP</span>
+          <div class="hp-bar"><div id="hpFill"></div></div>
+          <span id="hpText">100/100</span>
+        </div>
+        <span id="defBadge" class="stat-chip">DEF 5</span>
+        <span id="atkBadge" class="stat-chip">ATK 14</span>
+        <span id="knifeBadge" class="stat-chip">Cuchillo: No</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btnMissionToggle" class="mini-btn" type="button" title="Misión">Misión</button>
+        <button id="btnSaveQuick" class="mini-btn" type="button" title="Guardar">Guardar</button>
+        <button id="btnMuteQuick" class="mini-btn" type="button" title="Audio">Audio</button>
+        <button id="btnMenuQuick" class="mini-btn" type="button" title="Menú">Menú</button>
+      </div>
+    </header>
+
+    <div id="missionBanner" class="mission-banner hud-hidden">
+      <div class="mission-title">MISIÓN EN CURSO</div>
+      <div id="missionText">1. Ve a la Cocina y recoge el Cuchillo de Cocina.</div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <div id="titleScreen" class="overlay-screen">
+      <div class="title-card">
+        <div class="brand-tag">SELLO SUBERO GAME</div>
+        <h1>VENEKO</h1>
+        <h2>Salto Ángel RPG • GT Venezuela</h2>
+        <div class="title-buttons">
+          <button id="btnContinue" class="comic-btn primary" type="button">Continuar</button>
+          <button id="btnNewGame" class="comic-btn accent" type="button">Nueva partida</button>
+          <button id="btnOptionsTitle" class="comic-btn" type="button">Opciones</button>
+          <button id="btnExitTitle" class="comic-btn danger" type="button">Salir del juego</button>
+        </div>
+        <p class="controls-hint">
+          Mover: Tocar mapa, Joystick o WASD/Flechas • Acción: Botón ACCIÓN, E o Espacio • Cuchillo: K • Mochila: B • Menú: M
+        </p>
+      </div>
+    </div>
+
+    <div id="touchControls" class="touch-controls hud-hidden">
+      <div id="joystickZone" class="joystick-zone">
+        <div id="joystickBase" class="joystick-base">
+          <div id="joystickKnob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="action-pad">
+        <button id="btnKnifeToggle" class="round-btn warn" type="button">CUCHILLO</button>
+        <button id="btnBagToggle" class="round-btn info" type="button">MOCHILA</button>
+        <button id="btnAction" class="round-btn action" type="button">ACCIÓN</button>
+      </div>
+    </div>
+
+    <div id="dialogueBox" class="modal-card dialogue-box hidden">
+      <div id="dialogueSpeaker" class="speaker-tag">Personaje</div>
+      <p id="dialogueText">...</p>
+      <div class="modal-footer">
+        <button id="btnDialogueNext" class="comic-btn primary small" type="button">Continuar (E)</button>
+      </div>
+    </div>
+
+    <div id="bagModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Mochila de Veneko</h3>
+          <button id="btnCloseBag" class="mini-btn" type="button">X</button>
+        </div>
+        <div id="bagList" class="bag-list"></div>
+      </div>
+    </div>
+
+    <div id="optionsModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Opciones y Guardado</h3>
+          <button id="btnCloseOptions" class="mini-btn" type="button">X</button>
+        </div>
+        <div class="option-row">
+          <label for="volumeSlider">Volumen general</label>
+          <input id="volumeSlider" type="range" min="0" max="100" value="70" />
+        </div>
+        <div class="option-row">
+          <label>Joystick táctil en pantalla</label>
+          <button id="btnToggleJoystickModal" class="comic-btn accent small" type="button">Joystick: Activado</button>
+        </div>
+        <div class="option-row buttons-row">
+          <button id="btnToggleMuteModal" class="comic-btn small" type="button">Silenciar / Activar</button>
+          <button id="btnSaveModal" class="comic-btn primary small" type="button">Guardar partida</button>
+          <button id="btnToTitleModal" class="comic-btn danger small" type="button">Ir al título</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pcPirateModal" class="modal-backdrop hidden">
+      <div class="modal-card pirate-window">
+        <div class="modal-header">
+          <h3>PC GAMER GT — GT Venezuela (Edición Pirata)</h3>
+          <button id="btnClosePirate" class="mini-btn" type="button">X</button>
+        </div>
+        <div id="pirateScreenContent" class="pirate-screen">
+          <p id="pirateStatus">Cargando GT Venezuela — Edición Pirata v0.99-CRACK...</p>
+          <div class="pirate-progress"><div id="pirateBar"></div></div>
+          <button id="btnLaunchPirate" class="comic-btn accent small" type="button">Ejecutar parche pirata</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="combatOverlay" class="combat-overlay hidden">
+      <div class="combat-stage">
+        <div class="combat-hud">
+          <div class="combatant-box">
+            <div class="combat-name">VENEKO</div>
+            <div class="hp-bar"><div id="combatPlayerHpFill"></div></div>
+            <div id="combatPlayerHpText">100/100 HP</div>
+          </div>
+          <div class="combat-vs">VS</div>
+          <div class="combatant-box">
+            <div id="combatEnemyName" class="combat-name">ENEMIGO</div>
+            <div class="hp-bar"><div id="combatEnemyHpFill"></div></div>
+            <div id="combatEnemyHpText">100/100 HP</div>
+          </div>
+        </div>
+        <canvas id="combatCanvas" width="640" height="260"></canvas>
+        <p id="combatLog" class="combat-log">¡Comienza el combate!</p>
+        <div class="combat-controls">
+          <button id="btnCombatAttack" class="comic-btn danger small" type="button">Atacar</button>
+          <button id="btnCombatHeal" class="comic-btn primary small" type="button">Curar</button>
+          <button id="btnCombatFlee" class="comic-btn small" type="button">Huir</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fadeScreen" class="fade-screen"></div>
+  </div>
+
+  <script src="./assets.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./maps.js"></script>
+  <script src="./combat.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
